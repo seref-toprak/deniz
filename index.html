@@ -164,7 +164,7 @@
 
     @media (min-width: 768px) {
       .selectors-grid {
-        grid-template-columns: repeat(3, 1fr);
+        grid-template-columns: repeat(2, 1fr);
       }
     }
 
@@ -2018,13 +2018,6 @@
       </p>
 
       <div class="selectors-grid">
-        <!-- COUNTRY SELECT -->
-        <div class="select-group">
-          <label class="select-label" for="countrySelect">Ülke</label>
-          <input type="text" class="select-search-input" id="countrySearch" placeholder="🔍 Ülke ara..." oninput="filterSelect('countrySelect', this.value)">
-          <select class="native-select" id="countrySelect" size="1"></select>
-        </div>
-
         <!-- CITY SELECT -->
         <div class="select-group">
           <label class="select-label" for="citySelect">Şehir</label>
@@ -3112,9 +3105,6 @@
       initializeDropdownData();
       
       // Wire up native selects
-      document.getElementById('countrySelect').addEventListener('change', (e) => {
-        setCountry(e.target.value);
-      });
       document.getElementById('citySelect').addEventListener('change', (e) => {
         setCity(e.target.value);
       });
@@ -3140,7 +3130,7 @@
         }
       });
 
-      // Select Turkey as default, Aydın Davutlar Plajı
+      // Select default Turkish coastal city and beach
       setCountry("Türkiye", "Aydın", "Sevgi Plajı (Kuşadası)");
     });
 
@@ -3148,14 +3138,14 @@
     // 4. DROPDOWN POPULATION (Native Select)
     // ----------------------------------------------------------------
     function initializeDropdownData() {
-      const countrySelect = document.getElementById('countrySelect');
-      countrySelect.innerHTML = '';
-      const countries = Object.keys(locationDatabase).sort((a, b) => a.localeCompare(b, 'tr'));
-  countries.forEach(cName => {
+      const cities = Object.keys(locationDatabase[selectedCountry]).sort((a, b) => a.localeCompare(b, 'tr'));
+      const citySelect = document.getElementById('citySelect');
+      citySelect.innerHTML = '';
+      cities.forEach(cityName => {
         const opt = document.createElement('option');
-        opt.value = cName;
-        opt.textContent = cName;
-        countrySelect.appendChild(opt);
+        opt.value = cityName;
+        opt.textContent = cityName;
+        citySelect.appendChild(opt);
       });
     }
 
@@ -3179,10 +3169,9 @@
     }
 
     function setCountry(cName, cityToSelect = null, beachToSelect = null) {
-      selectedCountry = cName;
-      document.getElementById('countrySelect').value = cName;
+      selectedCountry = (cName && locationDatabase[cName]) ? cName : "Türkiye";
 
-      const cities = Object.keys(locationDatabase[cName]).sort((a, b) => a.localeCompare(b, 'tr'));
+      const cities = Object.keys(locationDatabase[selectedCountry]).sort((a, b) => a.localeCompare(b, 'tr'));
       const citySelect = document.getElementById('citySelect');
       citySelect.innerHTML = '';
       cities.forEach(cityName => {
