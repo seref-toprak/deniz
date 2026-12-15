@@ -532,61 +532,271 @@
       cursor: default;
     }
 
-    /* The actual shoreline photo - full container size */
+    /* The actual shoreline photo - full container background */
     .shoreline-photo {
       position: absolute;
       inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center center;
-      /* clip-path controls how much sea (top) vs sand (bottom) is visible */
-      /* sea-split var goes from 20% (calm) to 80% (dangerous) */
-      /* We show the photo as-is but shift the image up/down to reveal more sea or sand */
-      transform: translateY(var(--shoreline-shift, 20%));
-      transition: transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-      filter: var(--shoreline-filter, saturate(1.1) brightness(1.05));
+      object-position: center bottom;
+      transform: scale(1.01);
+      transition: filter 1.2s ease, transform 1.2s ease;
+      filter: var(--shoreline-filter, saturate(1.1) brightness(1.02));
     }
 
-    /* Animated foam strip at the exact sea/sand boundary */
+    /* Animated foam strip at the shoreline */
     .foam-strip {
       position: absolute;
       left: 0;
       right: 0;
-      /* foam-top var controls vertical position of foam line */
-      top: var(--foam-top, 50%);
-      height: 18px;
+      bottom: 4%;
+      height: 14px;
       background: linear-gradient(to bottom,
         rgba(255,255,255,0) 0%,
-        rgba(255,255,255,0.85) 35%,
-        rgba(255,255,255,0.95) 50%,
-        rgba(255,255,255,0.85) 65%,
+        rgba(255,255,255,0.65) 45%,
+        rgba(255,255,255,0.75) 55%,
         rgba(255,255,255,0) 100%
       );
       z-index: 4;
       animation: foam-pulse var(--wave-dur-1, 8s) ease-in-out infinite;
-      transition: top 1.2s cubic-bezier(0.16, 1, 0.3, 1);
       mix-blend-mode: screen;
+      pointer-events: none;
     }
 
     @keyframes foam-pulse {
-      0%, 100% { opacity: 0.6; transform: scaleX(1); }
-      50% { opacity: 1; transform: scaleX(1.02); }
+      0%, 100% { opacity: 0.45; transform: scaleX(1) translateY(0); }
+      50% { opacity: 0.85; transform: scaleX(1.02) translateY(-3px); }
     }
 
-    /* Dark gradient at top for overlay legibility */
+    /* Subtle top/bottom gradient for text legibility while keeping photo clear */
     .shoreline-overlay {
       position: absolute;
       inset: 0;
       background: linear-gradient(
         to bottom,
-        rgba(3, 10, 22, 0.5) 0%,
-        rgba(3, 10, 22, 0.1) 40%,
-        rgba(3, 10, 22, 0) 60%,
-        rgba(3, 10, 22, 0.25) 100%
+        rgba(3, 10, 22, 0.55) 0%,
+        rgba(3, 10, 22, 0.08) 38%,
+        rgba(3, 10, 22, 0.08) 68%,
+        rgba(3, 10, 22, 0.72) 100%
       );
       z-index: 3;
       pointer-events: none;
+    }
+
+    /* Wave Height Visual Marker Stage on the background photo */
+    .wave-marker-stage {
+      position: relative;
+      z-index: 9;
+      width: 100%;
+      height: 185px;
+      margin: 0.25rem 0;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      --marker-color: #00f5ff;
+      --marker-glow: rgba(0, 245, 255, 0.45);
+      --marker-pct: 15%;
+    }
+
+    .wave-marker-track {
+      position: relative;
+      flex: 1;
+      height: 100%;
+      margin-right: 1rem;
+    }
+
+    /* 0 cm sea level baseline */
+    .wave-baseline {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      border-bottom: 1.5px dashed rgba(255, 255, 255, 0.45);
+      display: flex;
+      align-items: flex-end;
+      justify-content: flex-start;
+    }
+
+    .wave-baseline-label {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: rgba(248, 250, 252, 0.85);
+      background: rgba(3, 10, 22, 0.65);
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      margin-bottom: 4px;
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    /* Dynamic wave crest indicator & fill rising from baseline */
+    .wave-level-fill {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 8px;
+      height: calc((100% - 54px) * var(--marker-ratio, 0.15));
+      min-height: 4px;
+      background: linear-gradient(to top, rgba(0, 245, 255, 0.24), rgba(0, 245, 255, 0.05));
+      border-top: 2.5px solid var(--marker-color);
+      box-shadow: 0 -4px 18px var(--marker-glow);
+      transition: height 0.9s cubic-bezier(0.16, 1, 0.3, 1), border-color 0.4s ease, background 0.4s ease;
+    }
+
+    /* Wave crest animated SVG ripple */
+    .wave-crest-svg {
+      position: absolute;
+      left: 0;
+      top: -11px;
+      width: 100%;
+      height: 12px;
+      overflow: hidden;
+      opacity: 0.9;
+    }
+
+    /* Measurement callout badge & vertical bracket */
+    .wave-marker-pin {
+      position: absolute;
+      left: 28%;
+      top: -2px;
+      transform: translate(-50%, -100%);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding-bottom: 8px;
+    }
+
+    .wave-marker-callout {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(3, 10, 22, 0.85);
+      border: 1.5px solid var(--marker-color);
+      color: #fff;
+      padding: 0.4rem 0.85rem;
+      border-radius: 99px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+      box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), 0 0 14px var(--marker-glow);
+      backdrop-filter: blur(8px);
+    }
+
+    .wave-marker-callout-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--marker-color);
+      box-shadow: 0 0 8px var(--marker-color);
+      flex-shrink: 0;
+    }
+
+    .wave-marker-stem {
+      width: 2px;
+      height: 10px;
+      background: var(--marker-color);
+    }
+
+    .wave-marker-target {
+      position: absolute;
+      left: 28%;
+      top: -6px;
+      transform: translateX(-50%);
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--marker-color);
+      border: 2px solid #fff;
+      box-shadow: 0 0 12px var(--marker-color);
+    }
+
+    /* Vertical measurement line inside the fill */
+    .wave-height-arrow {
+      position: absolute;
+      left: 28%;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      transform: translateX(-50%);
+      background: linear-gradient(to bottom, var(--marker-color), rgba(255, 255, 255, 0.5));
+      opacity: 0.85;
+    }
+
+    /* Right-side vertical scale ruler */
+    .wave-ruler {
+      position: relative;
+      width: 78px;
+      height: calc(100% - 54px);
+      margin-bottom: 8px;
+      background: rgba(3, 10, 22, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 8px 8px;
+      backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    .wave-ruler-tick {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: rgba(226, 232, 240, 0.75);
+      line-height: 1;
+    }
+
+    .wave-ruler-tick::before {
+      content: "";
+      width: 8px;
+      height: 1.5px;
+      background: rgba(255, 255, 255, 0.35);
+      display: inline-block;
+    }
+
+    .wave-ruler-needle {
+      position: absolute;
+      left: -6px;
+      right: 4px;
+      bottom: calc(8px + (100% - 16px) * var(--marker-ratio, 0.15));
+      transform: translateY(50%);
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      transition: bottom 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .wave-ruler-needle-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--marker-color);
+      border: 2px solid #fff;
+      box-shadow: 0 0 10px var(--marker-color);
+      flex-shrink: 0;
+    }
+
+    .wave-ruler-needle-line {
+      flex: 1;
+      height: 2px;
+      background: var(--marker-color);
+      box-shadow: 0 0 8px var(--marker-color);
+    }
+
+    @media (max-width: 640px) {
+      .wave-marker-stage {
+        height: 155px;
+      }
+      .wave-marker-pin, .wave-marker-target, .wave-height-arrow {
+        left: 42%;
+      }
+      .wave-ruler {
+        width: 64px;
+      }
     }
 
     /* Simulation metrics overlay inside wave box */
@@ -1849,16 +2059,16 @@
     <div class="dashboard" id="dashboard">
 
       <!-- BEACH HERO & LIVE WAVE SIMULATION CONTAINER -->
-      <section class="beach-hero wave-simulation-box" id="beachHero" style="position: relative; overflow: hidden; min-height: 340px; height: auto; justify-content: space-between; padding: 2rem; border-radius: 24px; background: #031026; border: 1px solid var(--card-border); box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4); display: flex; flex-direction: column; gap: 2rem;">
+      <section class="beach-hero wave-simulation-box" id="beachHero" style="position: relative; overflow: hidden; min-height: 440px; height: auto; justify-content: space-between; padding: 2rem; border-radius: 24px; background: #031026; border: 1px solid var(--card-border); box-shadow: 0 12px 35px rgba(0, 0, 0, 0.4); display: flex; flex-direction: column; gap: 1.25rem;">
         
-        <!-- Local shoreline photo (real simulation of sea vs sand) -->
-        <img class="shoreline-photo" id="shorelinePhoto" src="shoreline.png" alt="Deniz Simülasyonu" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1;">
+        <!-- Tek Arka Plan Görseli (Kullanıcının sağladığı sahil & deniz fotoğrafı) -->
+        <img class="shoreline-photo" id="shorelinePhoto" src="sahil-gorseli.jpg" alt="Deniz ve Sahil Görünümü" style="position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: 1;">
 
         <!-- Foam line dividing sea and sand -->
         <div class="foam-strip" id="foamStrip" style="z-index: 2;"></div>
 
-        <!-- Darkness gradient for legibility -->
-        <div class="shoreline-overlay" style="z-index: 2; background: linear-gradient(to bottom, rgba(3, 10, 22, 0.65) 0%, rgba(3, 10, 22, 0.25) 50%, rgba(3, 10, 22, 0.85) 100%); pointer-events: none;"></div>
+        <!-- Subtle gradient for legibility -->
+        <div class="shoreline-overlay"></div>
 
         <!-- Flexbox Top Row Container (Responsive wrapping) -->
         <div style="position: relative; z-index: 10; display: flex; flex-direction: column; gap: 1rem; width: 100%; pointer-events: none;">
@@ -1889,6 +2099,41 @@
               </div>
             </div>
 
+          </div>
+        </div>
+
+        <!-- RESİM ÜZERİNDE CANLI DALGA BOYU İŞARETÇİSİ -->
+        <div class="wave-marker-stage" id="waveMarkerStage">
+          <div class="wave-marker-track">
+            <!-- 0 cm Baseline -->
+            <div class="wave-baseline">
+              <span class="wave-baseline-label">Deniz Seviyesi · 0 cm</span>
+            </div>
+
+            <!-- Dynamic Wave Level Fill & Crest Marker -->
+            <div class="wave-level-fill" id="waveLevelFill">
+              <div class="wave-height-arrow"></div>
+              <div class="wave-marker-target"></div>
+              <div class="wave-marker-pin">
+                <div class="wave-marker-callout">
+                  <span class="wave-marker-callout-dot"></span>
+                  <span id="waveMarkerLabel">Dalga Boyu: 45 cm</span>
+                </div>
+                <div class="wave-marker-stem"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right-side Vertical Height Scale Ruler (0 - 300+ cm) -->
+          <div class="wave-ruler" aria-label="Dalga Boyu Ölçeği">
+            <div class="wave-ruler-tick"><span>300+</span></div>
+            <div class="wave-ruler-tick"><span>200</span></div>
+            <div class="wave-ruler-tick"><span>100</span></div>
+            <div class="wave-ruler-tick"><span>0 cm</span></div>
+            <div class="wave-ruler-needle" id="waveRulerNeedle">
+              <span class="wave-ruler-needle-dot"></span>
+              <span class="wave-ruler-needle-line"></span>
+            </div>
           </div>
         </div>
 
@@ -3339,27 +3584,43 @@
       document.getElementById('simHeightVal').innerText = `${waveHeightCm} cm`;
       document.getElementById('simPeriodVal').innerText = `${wavePeriod} sn`;
 
-      // Update CSS Variables to control the shoreline photo shift
-      // shoreline-shift: how far the image is pushed down (positive = more sand, negative = more sea)
-      // Range: waveHeightCm 0→500cm  maps to shift 30%→-30% (positive=sand dominant, neg=sea dominant)
-      // clamp: max sea (most negative) at -30%, min (calm) at 30%
-      const maxCm = 500;
-      const clampedCm = Math.min(waveHeightCm, maxCm);
-      // shift goes from +30% (calm, lots of sand) to -30% (dangerous, lots of sea)
-      const shorelineShift = 30 - (clampedCm / maxCm) * 60;
-      // foam-top: position of the white foam line in the box (50% center when neutral)
-      // Higher waves → foam moves up (smaller %)
-      const foamTop = 50 - (clampedCm / maxCm) * 30;
+      // Update On-Image Wave Height Marker & Vertical Ruler
+      const markerStage = document.getElementById('waveMarkerStage');
+      const markerLabel = document.getElementById('waveMarkerLabel');
+      const markerRatio = Math.max(0.03, Math.min(1, waveHeightCm / 300));
 
-      // Color filter: stormy seas get a cooler, less saturated look
-      let shorelineFilter = 'saturate(1.2) brightness(1.1)';
-      if (waveHeightCm > 300) shorelineFilter = 'saturate(0.7) brightness(0.85) hue-rotate(10deg)';
-      else if (waveHeightCm > 200) shorelineFilter = 'saturate(0.9) brightness(0.95)';
-      else if (waveHeightCm > 100) shorelineFilter = 'saturate(1.05) brightness(1.0)';
+      let markerColor = '#10b981';
+      let markerGlow = 'rgba(16, 185, 129, 0.45)';
+      if (waveHeightCm > 300) {
+        markerColor = '#ef4444';
+        markerGlow = 'rgba(239, 68, 68, 0.55)';
+      } else if (waveHeightCm > 200) {
+        markerColor = '#f87171';
+        markerGlow = 'rgba(248, 113, 113, 0.5)';
+      } else if (waveHeightCm > 100) {
+        markerColor = '#f59e0b';
+        markerGlow = 'rgba(245, 158, 11, 0.5)';
+      } else if (waveHeightCm > 30) {
+        markerColor = '#00f5ff';
+        markerGlow = 'rgba(0, 245, 255, 0.45)';
+      }
+
+      if (markerStage) {
+        markerStage.style.setProperty('--marker-ratio', markerRatio.toFixed(3));
+        markerStage.style.setProperty('--marker-color', markerColor);
+        markerStage.style.setProperty('--marker-glow', markerGlow);
+      }
+      if (markerLabel) {
+        markerLabel.innerText = `Dalga Boyu: ${waveHeightCm} cm`;
+      }
+
+      // Color filter: stormy seas get a cooler, less saturated look on the background photo
+      let shorelineFilter = 'saturate(1.15) brightness(1.03)';
+      if (waveHeightCm > 300) shorelineFilter = 'saturate(0.75) brightness(0.85) hue-rotate(8deg)';
+      else if (waveHeightCm > 200) shorelineFilter = 'saturate(0.9) brightness(0.94)';
+      else if (waveHeightCm > 100) shorelineFilter = 'saturate(1.05) brightness(0.98)';
 
       const root = document.documentElement;
-      root.style.setProperty('--shoreline-shift', `${shorelineShift.toFixed(1)}%`);
-      root.style.setProperty('--foam-top', `${foamTop.toFixed(1)}%`);
       root.style.setProperty('--shoreline-filter', shorelineFilter);
       root.style.setProperty('--wave-dur-1', `${6 * durationFactor}s`);
 
